@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vargas Family</title>
+<meta name="theme-color" content="#0A1628">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vargas Family">
+<style>
+  html,body{margin:0;height:100%;background:#0A1628;color:#fff;font-family:Inter,system-ui,-apple-system,sans-serif;overflow:hidden}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#EEF1F6;opacity:0;transition:opacity .35s}
+  #app.on{opacity:1}
+  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0A1628;transition:opacity .35s;z-index:2;padding:24px;text-align:center}
+  #splash.off{opacity:0;pointer-events:none}
+  #splash img{width:132px;height:132px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+  #splash b{font-size:22px;letter-spacing:.5px}
+  #splash small{font-size:12px;letter-spacing:3px;color:#6F84A8;margin-top:-12px}
+  .spin{width:28px;height:28px;border-radius:50%;border:3px solid #22375C;border-top-color:#2F6BFF;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #help{display:none;flex-direction:column;align-items:center;gap:12px;max-width:320px;font-size:14px;line-height:1.5;color:#C9D5EA}
+  #help.on{display:flex}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;background:#2F6BFF;color:#fff;font-weight:600;font-size:15px;text-decoration:none;border:0}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none}#app,#splash{transition:none}}
+</style>
+</head>
+<body>
+<div id="splash" role="status" aria-live="polite">
+  <img src="logo.png" alt="Vargas Family">
+  <b>Vargas Family</b>
+  <small>FINANÇAS</small>
+  <div class="spin" id="spin" aria-hidden="true"></div>
+  <div id="help">
+    <span>Está demorando para abrir. Se for o primeiro acesso, o Google precisa confirmar que é você.</span>
+    <a class="btn" id="direct" href="#">Abrir o sistema</a>
+  </div>
+</div>
+<iframe id="app" title="Vargas Family" allow="clipboard-write"></iframe>
+<script>
+  // Endereço do sistema (Google Apps Script). Os dados continuam só na sua conta Google.
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbyiwaG8oBYauWHssVj0HwrA5xS9UQVq4Z-VXF5b33ZNhDgsjV4thx36GURaqE94CQ2ptQ/exec';
+  var frame = document.getElementById('app'), splash = document.getElementById('splash');
+  document.getElementById('direct').href = APP_URL;
+  var loaded = false;
+  // O sistema avisa quando terminou de carregar os dados; só então a tela de abertura some.
+  window.addEventListener('message', function (e) {
+    if (e.data === 'vargas-family-ready' && !loaded) {
+      loaded = true;
+      frame.classList.add('on');
+      splash.classList.add('off');
+    }
+  });
+  frame.src = APP_URL;
+  // Se o Google não liberar o acesso dentro do app (login pendente), mostra o botão para abrir direto.
+  setTimeout(function () {
+    if (!loaded) {
+      document.getElementById('spin').style.display = 'none';
+      document.getElementById('help').classList.add('on');
+    }
+  }, 12000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
